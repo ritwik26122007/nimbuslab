@@ -3,7 +3,7 @@
 ## 1. Project Overview
 
 - **Project name:** NimbusLab (Mini IaaS Console)
-- **Name & Roll number:** `<YOUR_FULL_NAME>` · `<YOUR_ROLL_NO>`
+- **Name & Roll number:** Ritwik Mishra · 2026B01030017
 - **Problem chosen:** Problem 1 · NimbusLab (Fundamental Cloud Computing — 25VA302)
 - **Summary (≤ 15 words):** Simulated multi-tenant IaaS console managing VM placement, lifecycle, live migration, elasticity, and event-log billing.
 
