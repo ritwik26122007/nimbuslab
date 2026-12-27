@@ -145,7 +145,7 @@ npm run dev:client
 - **Live Frontend Demo:** https://nimbuslab-liard.vercel.app
 - **Backend `/health` Endpoint:** https://nimbuslab-liard.vercel.app/health
 - **Public GitHub Repository:** https://github.com/ritwik26122007/nimbuslab
-- **Demo Video (2–3 min, unlisted):** `<(https://drive.google.com/file/d/1UPu4KwwAoIUVj_MZW7NrmOf1l8Zq7Yto/view?usp=sharing)>`
+- **Demo Video (2–3 min, unlisted):** `<https://drive.google.com/file/d/1UPu4KwwAoIUVj_MZW7NrmOf1l8Zq7Yto/view?usp=sharing>`
 
 ---
 
