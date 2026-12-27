@@ -1236,17 +1236,35 @@ app.use((err, _req, res, _next) => {
 });
 
 // ---------------------------------------------------------------------------
-// Boot
+// Boot (works both standalone on Render/local AND serverless on Vercel)
 // ---------------------------------------------------------------------------
+let initPromise = null;
+
+export async function ensureInitialized() {
+  if (!initPromise) {
+    initPromise = (async () => {
+      await initDb();
+      await seedIfEmpty();
+    })().catch((err) => {
+      initPromise = null;
+      throw err;
+    });
+  }
+  return initPromise;
+}
+
+export { app };
+
 async function start() {
-  await initDb();
-  await seedIfEmpty();
+  await ensureInitialized();
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`[NimbusLab API] Listening on http://localhost:${PORT} (db=${getDbMode()}, commit=${resolvedCommit})`);
   });
 }
 
-start().catch((err) => {
-  console.error('[NimbusLab API] Failed to start:', err);
-  process.exit(1);
-});
+if (!process.env.VERCEL) {
+  start().catch((err) => {
+    console.error('[NimbusLab API] Failed to start:', err);
+    process.exit(1);
+  });
+}

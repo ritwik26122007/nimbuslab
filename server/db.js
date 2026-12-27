@@ -22,7 +22,7 @@ export function getDbMode() {
  */
 export async function initDb() {
   const databaseUrl = process.env.DATABASE_URL?.trim();
-  const isProd = process.env.NODE_ENV === 'production';
+  const isProd = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
 
   if (databaseUrl) {
     const needsSsl =
@@ -36,8 +36,8 @@ export async function initDb() {
       ssl: needsSsl && !databaseUrl.includes('localhost') && !databaseUrl.includes('127.0.0.1')
         ? { rejectUnauthorized: false }
         : false,
-      max: 15,
-      idleTimeoutMillis: 30000,
+      max: process.env.VERCEL ? 5 : 15,
+      idleTimeoutMillis: process.env.VERCEL ? 15000 : 30000,
       connectionTimeoutMillis: 10000,
     });
 
