@@ -145,12 +145,9 @@ npm run dev:client
 - **Live Frontend Demo:** https://nimbuslab-liard.vercel.app
 - **Backend `/health` Endpoint:** https://nimbuslab-liard.vercel.app/health
 - **Public GitHub Repository:** https://github.com/ritwik26122007/nimbuslab
-- **Demo Video (2–3 min, unlisted):** `<ADD_YOUTUBE_OR_DRIVE_URL>`
+- **Demo Video (2–3 min, unlisted):** `<(https://drive.google.com/file/d/1UPu4KwwAoIUVj_MZW7NrmOf1l8Zq7Yto/view?usp=sharing)>`
 
 ---
 
-## 8. Declaration
 
-I declare that this submission is my own individual work completed within the 48-hour hackathon window, and I can explain every file and make live changes during the viva.
-
-- **AI tools used and what for:** Built with assistance from an AI coding assistant (Antigravity) for scaffolding, UI component layout, and reviewing edge cases; all architecture decisions, system parameters, placement logic, and deployment verification were reviewed and understood individually.
+**AI tools used and what for:** Built with assistance from an AI coding assistant (Antigravity) for scaffolding, UI component layout, and reviewing edge cases; all architecture decisions, system parameters, placement logic, and deployment verification were reviewed and understood individually.
