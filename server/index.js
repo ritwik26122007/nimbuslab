@@ -78,7 +78,12 @@ async function createVmInTransaction(tx, { name, tenantId, vcpu, ramGb, osImage,
   const policy = await getPlacementPolicy(tx);
   const hostStates = computeHostStates(hosts, vms);
 
-  const { host, reason } = selectHostForVm(hostStates, vcpu, ramGb, policy);
+  let { host, reason } = selectHostForVm(hostStates, vcpu, ramGb, policy);
+  // No online host has room: wake a powered-off host that does
+  if (!host) {
+    host = hostStates.find((h) => h.power_state === 'powered_off' && h.free_vcpu >= vcpu && h.free_ram_gb >= ramGb);
+    if (host) await tx.query("UPDATE hosts SET power_state = 'online' WHERE id = $1", [host.id]);
+  }
   if (!host) {
     const err = new Error(reason);
     err.status = 409;
@@ -734,6 +739,12 @@ app.patch('/api/vms/:id', requireAuth, async (req, res, next) => {
           throw e;
         }
 
+        // Wake the VM's own host if consolidation powered it off
+        if (currentHost && currentHost.power_state === 'powered_off') {
+          await tx.query("UPDATE hosts SET power_state = 'online' WHERE id = $1", [currentHost.id]);
+          currentHost.power_state = 'online';
+        }
+
         const fitsOnCurrent =
           currentHost &&
           currentHost.power_state === 'online' &&
@@ -745,13 +756,18 @@ app.patch('/api/vms/:id', requireAuth, async (req, res, next) => {
 
         if (!fitsOnCurrent) {
           const policy = await getPlacementPolicy(tx);
-          const { host: fallbackHost, reason } = selectHostForVm(
+          let { host: fallbackHost, reason } = selectHostForVm(
             hostStates,
             Number(vm.vcpu),
             Number(vm.ram_gb),
             policy,
             vm.host_id
           );
+
+          if (!fallbackHost) {
+            fallbackHost = hostStates.find((h) => h.id !== vm.host_id && h.power_state === 'powered_off' && h.free_vcpu >= Number(vm.vcpu) && h.free_ram_gb >= Number(vm.ram_gb));
+            if (fallbackHost) await tx.query("UPDATE hosts SET power_state = 'online' WHERE id = $1", [fallbackHost.id]);
+          }
 
           if (!fallbackHost) {
             const currentIssue =
@@ -1047,6 +1063,12 @@ app.post('/api/autoscaling', requireAuth, async (req, res, next) => {
       : req.user.id;
 
     if (!name) return res.status(400).json({ error: 'Auto-scaling group name is required.' });
+    if (!Number.isInteger(vcpu) || vcpu < 1 || vcpu > SYSTEM_CONFIG.HOST_VCPU_CAPACITY) {
+      return res.status(400).json({ error: `vCPU must be a whole number between 1 and ${SYSTEM_CONFIG.HOST_VCPU_CAPACITY}.` });
+    }
+    if (!Number.isInteger(ramGb) || ramGb < 1 || ramGb > SYSTEM_CONFIG.HOST_RAM_CAPACITY_GB) {
+      return res.status(400).json({ error: `RAM must be a whole number between 1 and ${SYSTEM_CONFIG.HOST_RAM_CAPACITY_GB} GB.` });
+    }
     if (!SYSTEM_CONFIG.OS_IMAGES.some((i) => i.id === osImage)) {
       return res.status(400).json({ error: 'Invalid OS image template.' });
     }
