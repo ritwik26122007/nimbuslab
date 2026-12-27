@@ -33,10 +33,10 @@ All Page 1 parameters are stored in **one single config file**: [`server/config.
 | Layer | Technology & Where It Runs | Service Model | Why This Model Fits |
 |---|---|---|---|
 | **Frontend (UI)** | React 19 + Vite + Tailwind CSS v4 on **Vercel Hobby** | **PaaS** (with managed Edge CDN) | Zero server management; automatic Git deploys, HTTPS, and global caching for static SPA bundles. |
-| **Backend (API)** | Node.js + Express REST API on **Render Free** | **PaaS** (stateless container) | Runs our placement, migration, consolidation, auto-scaling, and billing API without managing an OS or VM. Stateless: holds nothing in RAM or local disk. |
+| **Backend (API)** | Node.js + Express REST API as a **Vercel Serverless Function** (`api/index.js`) | **PaaS / Serverless** (stateless function) | Runs our placement, migration, consolidation, auto-scaling, and billing API without managing an OS, VM, or sleeping container. Stateless: holds nothing in RAM or local disk. |
 | **Database** | Serverless PostgreSQL on **Neon Free** (or Supabase Free) | **PaaS / DBaaS** | Durable cloud persistence with ACID transactions (`SELECT ... FOR UPDATE`) for `hosts`, `tenants`, `vms`, `vm_events`, `autoscaling_groups`, and `utilization_snapshots`. Survives restarts and redeploys. |
 | **Optional AI Bonus** | Hugging Face Inference API (`HF_API_TOKEN`) + rule-based fallback | **SaaS** (API-consumed model) | Consumes a hosted, card-free model over REST for plain-English VM sizing without provisioning GPUs. |
-| **Source & CI/CD** | **GitHub** (public repository) | **SaaS** | Version control, commit history proof, and automatic build/deploy webhooks to Vercel and Render. |
+| **Source & CI/CD** | **GitHub** (public repository) | **SaaS** | Version control, commit history proof, and automatic build/deploy webhooks to Vercel. |
 | **Object Storage** | Not needed | — | All data is structured relational data; no media/file uploads required. |
 
 **Deployment model:** Public cloud across free-tier PaaS/SaaS providers.  
@@ -48,9 +48,8 @@ All Page 1 parameters are stored in **one single config file**: [`server/config.
 
 | Service | Plan Used | Free Quota | Card Entered? |
 |---|---|---|---|
-| **Vercel** | Hobby | ~100 GB bandwidth / month | No |
-| **Render** | Free Web Service | 750 free instance hours / month | No |
-| **Neon Postgres** | Free | 1 GB storage, 100 compute-hours, no expiry | No |
+| **Vercel** | Hobby (Frontend CDN + Serverless API) | ~100 GB bandwidth, 100 GB-hrs functions, 100k invocations / month | No |
+| **Neon Postgres** | Free (via Vercel Marketplace) | 1 GB storage, 100 compute-hours, no expiry | No |
 | **GitHub** | Free (public repo) | Unlimited public repos & commits | No |
 | **Hugging Face** *(optional AI)* | Free Inference Token | Card-free rate-limited API | No |
 
@@ -63,7 +62,7 @@ All Page 1 parameters are stored in **one single config file**: [`server/config.
 If all **800 students** open and use NimbusLab simultaneously:
 
 1. **What fails first:**
-   - **Render Free backend cold start & single-instance saturation:** One free instance (512 MB RAM, shared 0.1 CPU) sleeps after 15 min idle (~60 s wake-up) and handles limited concurrent bcrypt logins and DB transactions before latency spikes or requests time out.
+   - **Serverless cold starts & function concurrency:** Vercel scales Node.js serverless instances automatically on bursts, though cold starts (plus Neon scale-to-zero wake-up after 5 min idle) add latency on the first wave of requests.
    - **PostgreSQL connection limit:** Neon Free pools connections, but direct connections spike under 800 concurrent writes (`POST /api/vms`).
    - **Placement lock contention:** Atomic transactions (`SELECT * FROM hosts ... FOR UPDATE`) serialize VM placements cleanly (preventing double-allocation!), but queue up under heavy burst traffic.
 2. **How elasticity would handle it:**
@@ -143,9 +142,9 @@ npm run dev:client
 
 ## 7. Important Links
 
-- **Live Frontend Demo:** `<ADD_VERCEL_URL>`
-- **Backend `/health` Endpoint:** `<ADD_RENDER_URL>/health`
-- **Public GitHub Repository:** `<ADD_GITHUB_REPO_URL>`
+- **Live Frontend Demo:** https://nimbuslab-liard.vercel.app
+- **Backend `/health` Endpoint:** https://nimbuslab-liard.vercel.app/health
+- **Public GitHub Repository:** https://github.com/ritwik26122007/nimbuslab
 - **Demo Video (2–3 min, unlisted):** `<ADD_YOUTUBE_OR_DRIVE_URL>`
 
 ---
